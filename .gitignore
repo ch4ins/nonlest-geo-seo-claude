@@ -61,3 +61,6 @@ Thumbs.db
 
 # Git worktrees
 .worktrees/
+
+# nonlest fork: keep branded PDF cover logo despite *.png rule above
+!templates/nonlest-logo.png

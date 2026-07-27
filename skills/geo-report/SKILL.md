@@ -9,6 +9,9 @@ allowed-tools: Read, Grep, Glob, Bash, WebFetch, Write
 
 # GEO Client Report Generator
 
+> **nonlest-Ausgabe:** Deliverable ist **Deutsch** (Ansprache „ihr/euch", Ton sachlich/ehrlich).
+> Vor dem Erzeugen `~/.claude/skills/geo/nonlest/LOCALE-DE.md` befolgen — Sprache, Bewertungs- und Severity-Begriffe daraus, nicht aus der englischen Vorlage.
+
 ## Purpose
 
 This skill aggregates outputs from all GEO audit skills into a single, professional report that can be delivered directly to a client or stakeholder. The report is written for **business owners and marketing leaders**, not developers — technical findings are translated into business impact and clear action items with priority levels.

@@ -12,6 +12,10 @@ description: >
 allowed-tools: Read, Grep, Glob, Bash, WebFetch, Write
 ---
 
+<!-- nonlest fork -->
+> **nonlest-Ausgabe:** Vor jeder kundengerichteten Ausgabe `~/.claude/skills/geo/nonlest/LOCALE-DE.md` lesen und befolgen.
+> Sie überschreibt Sprache (Deutsch, „ihr/euch"), Report-Header, Bewertungs- und Severity-Begriffe der englischen Vorlagen unten.
+
 # GEO-SEO Analysis Tool — Claude Code Skill (February 2026)
 
 > **Philosophy:** GEO-first, SEO-supported. AI search is eating traditional search.
@@ -178,42 +182,32 @@ All commands generate structured output:
 
 The `/geo report-pdf <url>` command converts `GEO-AUDIT-REPORT.md` into a styled, client-ready PDF.
 
+> **nonlest fork:** Die vollständige, plattformübergreifende (Windows/macOS/Linux) und nonlest-gebrandete
+> Workflow-Definition steht im Sub-Skill **`skills/geo-report-pdf/SKILL.md`** — dieser ist maßgeblich.
+> Der Block hier ist nur eine Kurzübersicht.
+
 ### Requirements
-- **pandoc** — `brew install pandoc`
-- **Google Chrome** — `/Applications/Google Chrome.app/` (standard Mac install)
+- **pandoc** — `winget install JohnMacFarlane.Pandoc` (Windows) / `brew install pandoc` (macOS)
+- **Google Chrome** — beliebige Standardinstallation (Pfad wird automatisch erkannt)
 
 No Python dependencies required for PDF generation.
 
 ### What the PDF Includes
-- **Cover page** — dark navy gradient, GEO score badge, brand/domain/date/location metadata
-- **Color-coded score tables** — cells with `XX/100` values are automatically colored green/blue/amber/orange/red
-- **Severity-tagged findings** — Critical/High/Medium/Low sections get colored left-border callout blocks
+- **Cover page** — nonlest dark cover, logo lockup, green GEO score badge, German metadata (Domain/Datum/Branche/Standort/Plattform)
+- **Color-coded score tables** — cells with `XX/100` values are automatically colored green/teal/amber/orange/red
+- **Severity-tagged findings** — Kritisch/Hoch/Mittel/Niedrig sections get colored left-border callout blocks
 - **Section page breaks** — major sections break to new pages automatically
 - **Styled code blocks** — JSON schema templates render with dark monospace theme
 
 ### Templates
-Bundled at `~/.claude/skills/geo/templates/`:
+Bundled at `~/.claude/skills/geo/templates/` (nonlest tokens in the CSS `:root`):
 - `geo-report-style.css` — stylesheet (edit colors, fonts, layout here)
 - `geo-report-template.html` — pandoc HTML template (edit cover fields here)
+- `fonts/` — Geist woff2 (embedded offline) · `nonlest-logo.png` — cover logo
 
 ### Workflow
-1. Run `/geo audit <url>` to produce `GEO-AUDIT-REPORT.md`
-2. Run `/geo report-pdf` — extracts metadata from the report and runs:
-   ```bash
-   pandoc GEO-AUDIT-REPORT.md \
-     --to html5 --standalone --embed-resources \
-     --template ~/.claude/skills/geo/templates/geo-report-template.html \
-     --css ~/.claude/skills/geo/templates/geo-report-style.css \
-     --metadata brand_name="..." --metadata geo_score="..." \
-     -o GEO-REPORT.html
-
-   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-     --headless=new --disable-gpu --no-sandbox \
-     --print-to-pdf="$(pwd)/GEO-REPORT.pdf" \
-     --print-to-pdf-no-header --no-pdf-header-footer \
-     --virtual-time-budget=5000 \
-     "file://$(pwd)/GEO-REPORT.html"
-   ```
+1. Run `/geo audit <url>` to produce `GEO-AUDIT-REPORT.md` (German header format)
+2. Run `/geo report-pdf` — see `skills/geo-report-pdf/SKILL.md` for the exact cross-platform commands (pandoc `--resource-path` + `cygpath`-corrected Chrome `file:///` URL)
 3. Output: `GEO-REPORT.pdf` in the current directory
 
 ---

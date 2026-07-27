@@ -188,6 +188,10 @@ Every issue found during the audit is classified by severity:
 
 ## Output Format
 
+> **nonlest-Ausgabe:** Der Report ist **Deutsch**. Header, Sektionen, Bewertungs- und Severity-Begriffe
+> richten sich nach `~/.claude/skills/geo/nonlest/LOCALE-DE.md` (dort steht der kanonische deutsche Header, den der PDF-Generator
+> ausliest) — diese Datei **überschreibt** die englische Vorlage unten.
+
 Generate a file called `GEO-AUDIT-REPORT.md` with the following structure:
 
 ```markdown
