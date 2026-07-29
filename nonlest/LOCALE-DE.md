@@ -39,7 +39,7 @@ Danach folgen die Sektionen (Reihenfolge beibehalten, nur übersetzt):
 |---|---|
 | 85–100 | Sehr gut |
 | 70–84 | Gut |
-| 55–69 | Solide |
+| 55–69 | Durchschnitt |
 | 40–54 | Ausbaufähig |
 | 0–39 | Kritisch |
 

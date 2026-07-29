@@ -174,7 +174,7 @@ body {
   color: rgba(255,255,255,0.9);
 }
 
-/* Score badge on cover */
+/* Score badge on cover — Fortschrittsring (Füllung ∝ Score, via JS gesetzt) */
 .geo-score-badge {
   position: absolute;
   top: 44px;
@@ -186,8 +186,11 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(26,175,106,0.12);
-  border: 3px solid var(--accent);
+  --pct: 0;                 /* 0..100, per JS aus der Score-Zahl */
+  --ring: #1aaf6a;          /* Ringfarbe nach Score, per JS */
+  background:
+    radial-gradient(closest-side, #1b1b1b 76%, transparent 77% 100%),
+    conic-gradient(var(--ring) calc(var(--pct) * 1%), rgba(255,255,255,0.14) 0);
 }
 
 .geo-score-badge .score-number {
@@ -204,11 +207,14 @@ body {
 }
 
 .geo-score-badge .score-label {
-  font-size: 7.5pt;
+  font-size: 6.5pt;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   margin-top: 4px;
+  white-space: nowrap;
+  max-width: 96px;
+  text-align: center;
   color: var(--accent-bright);
 }
 
