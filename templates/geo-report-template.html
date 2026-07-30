@@ -9,21 +9,34 @@
 </head>
 <body>
 
-<!-- COVER SECTION -->
+<!-- COVER — Vollseite -->
 <div id="cover-section">
+
   <div class="cover-brand">
     <img src="nonlest-logo.png" alt="nonlest">
     <span class="wordmark">nonlest</span>
   </div>
-  <p class="cover-eyebrow">GEO-Analyse · Sichtbarkeit in der KI-Suche</p>
-  <h1>$if(brand_name)$$brand_name$$else$GEO-Analyse$endif$</h1>
-  <p class="cover-domain">$if(domain)$$domain$$else$beispiel.de$endif$</p>
 
-  <div class="geo-score-badge">
-    <span class="score-number">$if(geo_score)$$geo_score$$else$40$endif$</span>
-    <span class="score-denom">/100</span>
-    <span class="score-label">$if(score_label)$$score_label$$else$Ausbaufähig$endif$</span>
+  <div class="cover-main">
+    <div class="cover-headline">
+      <p class="cover-eyebrow">GEO-Analyse · Sichtbarkeit in der KI-Suche</p>
+      <h1>$if(brand_name)$$brand_name$$else$GEO-Analyse$endif$</h1>
+      <p class="cover-domain">$if(domain)$$domain$$else$beispiel.de$endif$</p>
+    </div>
+
+    <div class="geo-score-badge">
+      <span class="score-number">$if(geo_score)$$geo_score$$else$0$endif$</span>
+      <span class="score-denom">/100</span>
+      <span class="score-label">$if(score_label)$$score_label$$else$—$endif$</span>
+    </div>
   </div>
+
+  <ul class="cover-toc">
+    <li>Gesamt-Score und Einzelbewertung nach sechs Kriterien</li>
+    <li>Kritische Punkte, nach Priorität sortiert</li>
+    <li>90-Tage-Fahrplan mit Aufwandsschätzung</li>
+    <li>Schema-Vorlagen zum Übernehmen</li>
+  </ul>
 
   <div class="cover-meta-grid">
     <div class="cover-meta-item">
@@ -43,6 +56,8 @@
       <span class="value">$if(platform)$$platform$$else$—$endif$</span>
     </div>
   </div>
+
+  <p class="cover-footnote">nonlest · Große Johannisstr. 69 · 28199 Bremen · nonlest.de</p>
 </div>
 
 <!-- REPORT BODY -->
@@ -51,8 +66,6 @@ $body$
 </div>
 
 <script>
-// Color-code table cells containing score values (e.g. "40/100", "58/100")
-// and apply severity classes to finding sections
 (function() {
   function scoreColor(n) {
     if (n >= 80) return 'excellent';
@@ -61,65 +74,52 @@ $body$
     if (n >= 35) return 'poor';
     return 'critical';
   }
+  var HEX = {
+    excellent: '#1aaf6a', good: '#0a8f7a', fair: '#d97706',
+    poor: '#ea580c', critical: '#dc2626'
+  };
 
-  // Cover-Score-Badge als Fortschrittsring: Füllung + Farbe aus der Score-Zahl
-  (function() {
-    var badge = document.querySelector('.geo-score-badge');
-    if (!badge) return;
+  // --- Cover-Score als Fortschrittsring: Füllung + Farbe aus der Zahl ---
+  var badge = document.querySelector('.geo-score-badge');
+  if (badge) {
     var sn = badge.querySelector('.score-number');
     var n = sn ? parseInt(sn.textContent, 10) : 0;
     if (isNaN(n)) n = 0;
-    var hex = {excellent:'#1aaf6a', good:'#0a8f7a', fair:'#d97706', poor:'#ea580c', critical:'#dc2626'}[scoreColor(n)];
+    var hex = HEX[scoreColor(n)];
     badge.style.setProperty('--pct', n);
     badge.style.setProperty('--ring', hex);
     var lab = badge.querySelector('.score-label');
     if (lab) lab.style.color = hex;
-  })();
+  }
 
-  // Color-code table cells with "XX/100" patterns
+  // --- Score-Zellen "XX/100": einfärben + Mini-Balken ergänzen ---
   document.querySelectorAll('td').forEach(function(td) {
-    var m = td.textContent.match(/^(\d{1,3})\/100$$/);
-    if (m) {
-      var score = parseInt(m[1]);
-      td.classList.add('score-' + scoreColor(score));
-      // Also style the row
-      var tr = td.parentElement;
-      tr.classList.add('score-' + scoreColor(score));
-    }
+    var m = td.textContent.trim().match(/^(\d{1,3})\/100$$/);
+    if (!m) return;
+    var score = parseInt(m[1], 10);
+    var cls = scoreColor(score);
+    td.classList.add('score-cell', 'score-' + cls);
+    td.parentElement.classList.add('score-' + cls);
+    td.innerHTML =
+      '<span class="score-val">' + m[0] + '</span>' +
+      '<span class="score-track"><span class="score-fill" style="width:' + score + '%"></span></span>';
   });
 
-  // Style finding sections by detecting severity keywords in h3 headings
+  // --- Findings: Severity aus der H3-Überschrift, Folgeblöcke einfärben ---
   document.querySelectorAll('h3').forEach(function(h3) {
-    var text = h3.textContent.toLowerCase();
-    var severity = null;
-    if (text.indexOf('critical') !== -1 || text.indexOf('kritisch') !== -1) severity = 'critical';
-    else if (text.indexOf('high priority') !== -1 || text.indexOf('hohe priorität') !== -1 || text.indexOf('hoch') !== -1 || (text.indexOf('high') !== -1 && text.indexOf('priority') === -1)) severity = 'high';
-    else if (text.indexOf('medium') !== -1 || text.indexOf('mittel') !== -1) severity = 'medium';
-    else if (text.indexOf('low') !== -1 || text.indexOf('niedrig') !== -1 || text.indexOf('gering') !== -1) severity = 'low';
-
-    if (severity) {
-      // Wrap following paragraphs/lists until next heading
-      var sibling = h3.nextElementSibling;
-      while (sibling && !['H1','H2','H3','H4'].includes(sibling.tagName)) {
-        sibling.classList.add('finding-' + severity);
-        sibling = sibling.nextElementSibling;
-      }
+    var t = h3.textContent.toLowerCase();
+    var sev = null;
+    if (t.indexOf('critical') !== -1 || t.indexOf('kritisch') !== -1) sev = 'critical';
+    else if (t.indexOf('high priority') !== -1 || t.indexOf('hohe priorität') !== -1 || t.indexOf('hoch') !== -1) sev = 'high';
+    else if (t.indexOf('medium') !== -1 || t.indexOf('mittel') !== -1) sev = 'medium';
+    else if (t.indexOf('low') !== -1 || t.indexOf('niedrig') !== -1 || t.indexOf('gering') !== -1) sev = 'low';
+    if (!sev) return;
+    h3.classList.add('sev-' + sev);
+    var sib = h3.nextElementSibling;
+    while (sib && ['H1','H2','H3','H4'].indexOf(sib.tagName) === -1) {
+      sib.classList.add('finding-' + sev);
+      sib = sib.nextElementSibling;
     }
-  });
-
-  // Add section-break class to major h2s that should start on new page
-  var breakBefore = [
-    'high priority', 'hohe priorität',
-    'medium priority', 'mittlere priorität',
-    'generated schema', 'schema-vorlagen', 'generiertes schema',
-    '90-day roadmap', '90-tage', 'fahrplan', 'roadmap',
-    'component score', 'einzelbewertung', 'komponenten'
-  ];
-  document.querySelectorAll('h2').forEach(function(h2) {
-    var text = h2.textContent.toLowerCase();
-    breakBefore.forEach(function(kw) {
-      if (text.indexOf(kw) !== -1) h2.classList.add('section-break');
-    });
   });
 })();
 </script>
