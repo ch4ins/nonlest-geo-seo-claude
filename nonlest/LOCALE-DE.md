@@ -31,7 +31,24 @@
 ```
 
 Danach folgen die Sektionen (Reihenfolge beibehalten, nur übersetzt):
-`## Einzelbewertung der Komponenten` (Score-Tabelle) · `## Kritische Punkte` · `## 90-Tage-Fahrplan` · `## Generiertes Schema` · Detail-Sektionen.
+`## Einzelbewertung der Komponenten` (Score-Tabelle) · `## Kritische Punkte` · `## Was bereits gut ist` · `## 90-Tage-Fahrplan` · `## Generiertes Schema` · Detail-Sektionen.
+
+## 2a. Detail-Sektion je Komponente — Pflicht im Vollreport
+
+Für **jede** der sechs Komponenten folgt eine eigene Sektion
+`## Detail: <Komponente> (<Score>/100)`. Sie ist der eigentliche Gegenwert des
+Reports und muss drei Dinge enthalten:
+
+1. **Betroffene Seiten — konkret.** Tabelle mit echten URLs der geprüften Website,
+   je Zeile **Befund → Maßnahme**. Keine allgemeinen Ratschläge ohne Seitenbezug.
+2. **Beispiel-Formulierung.** Der aktuelle Stand („Aktuell") und ein konkreter
+   Textvorschlag („Vorschlag") zum Übernehmen. **Kein Vorher/Nachher mit
+   behaupteter Wirkung** — die Maßnahme ist prüfbar, die Wirkung wäre es nicht.
+3. **Vorlage zum Kopieren.** Wo es passt, ein fertiger JSON-LD-Block oder
+   Textbaustein, der direkt übernommen werden kann.
+
+Das gekürzte Beispiel-PDF für die Website enthält diese Sektionen bewusst nicht —
+im ausgelieferten Report sind sie Pflicht.
 
 ## 3. Bewertungs-Labels (statt Excellent/Good/…)
 
