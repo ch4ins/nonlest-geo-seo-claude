@@ -223,7 +223,30 @@ Gather the following from the user or from the website:
 
 ### Step 2: Platform Scanning
 
-For each platform, use WebFetch to search and assess presence:
+**Run the scanner first — it now does the checking itself (nonlest fork):**
+
+```bash
+python scripts/brand_scanner.py "<Brand Name>" <domain> --out brand.json
+```
+
+It returns the Brand Authority score with `geprueft` / `gefunden` / `belege` per
+platform, renormalized over the platforms it could actually check, plus the SERP
+cost. Wikipedia (de+en) and Wikidata are attribution-checked against the domain;
+Reddit and YouTube use their official APIs when credentials exist; LinkedIn and
+the review portals go through Google `site:` queries.
+
+**Do not overwrite its findings with your own impressions.** Two rules that the
+script enforces and a manual pass tends to break:
+
+- A platform it could not check is `gefunden: null`. Report it as *not checked*,
+  never as "no presence" — that distinction is the difference between a gap and a
+  false claim in a paid report.
+- A same-named Wikipedia article or LinkedIn page is not evidence unless the
+  attribution holds. The script lists those under `namensgleich_ohne_nachweis`.
+
+The manual steps below remain useful for the parts no API covers — sentiment,
+recency, subscriber counts, tone of discussion. Add them as qualitative notes on
+top of the measured result; they do not change the score.
 
 **YouTube Check:**
 1. Search: `[brand name] site:youtube.com`

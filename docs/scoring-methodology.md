@@ -114,19 +114,27 @@ A good AI Citability score (70+) means the page has multiple passages that are s
 
 Brand authority is assessed by checking the brand's presence on platforms that AI models draw on heavily when forming entity knowledge. The Brand Mention Score (used as input to the AI Visibility composite above) is built from:
 
-| Platform | Points available | Method |
+| Platform | Points available | Method (nonlest fork — all automated, no LLM) |
 |---|---|---|
-| Wikipedia | 30 | Wikipedia API search; Wikidata entity lookup (`scripts/brand_scanner.py`) |
-| Industry / niche sources | 25 | Review platforms (G2, Trustpilot, Capterra), press mentions, authoritative industry sites |
-| Reddit | 20 | Presence, recency, and sentiment of brand discussions |
-| YouTube | 15 | Official channel existence and third-party video coverage |
-| LinkedIn | 10 | Company page presence and activity |
+| Wikipedia / Wikidata | 30 | MediaWiki API **de + en**, exact title match; Wikidata `wbsearchentities` with exact label/alias match. Attribution is **proven** via P856 (official website) or the article's external links — 18 pts article, 12 pts Wikidata entry |
+| Industry / niche sources | 25 | Google `site:` queries (DataForSEO) against Trustpilot, ProvenExpert, G2, Capterra, Sortlist, Clutch — 5 pts per portal that actually carries a profile |
+| Reddit | 20 | Official Reddit API (OAuth) when credentials exist, otherwise a Google `site:reddit.com` query. Points scale with the number of confirmed hits |
+| YouTube | 15 | YouTube Data API v3 (channel + video search), otherwise a Google `site:youtube.com` query. Own channel 9 pts, third-party videos 6 pts |
+| LinkedIn | 10 | Google `site:linkedin.com/company` only — LinkedIn has no public search API and scraping violates its terms |
 
-The correlation values cited in `scripts/brand_scanner.py` come from an Ahrefs December 2025 study of 75,000 brands: YouTube shows the strongest correlation (0.737) with AI citations; domain rating / backlinks show a weak correlation (0.266).
+**Only checked platforms are scored.** Where a credential is missing, that platform's points leave both the numerator and the denominator, and the report states which share of the signals was checked. The upstream version returned hardcoded `has_channel: False` / `has_subreddit: False` / `has_company_page: False` for four of the five platforms without ever looking — 70 of 100 points asserted an absence that was never verified.
+
+**Name equality is not proof of attribution.** Measured on 11 August 2026: the brand "Delta" scored the full 30 points off the Wikipedia article about river deltas. When a domain is known, a same-named entry is only counted once P856 or the article's links point at that domain; otherwise it is listed as `namensgleich_ohne_nachweis` and scores nothing.
+
+**Google `site:` hits are filtered.** Quotation marks are a preference, not a condition: `site:reddit.com "nonlest"` returned a thread about Umami tracking, and `site:linkedin.com/company "nonlest"` returned an unrelated GmbH whose page merely mentioned the name under "similar companies". A hit counts only when the brand appears in the URL (profile pages) or in the title/description (discussion platforms).
+
+GitHub, Stack Overflow and OpenStreetMap are checked for free and reported, but **not scored** — their relevance depends on the industry, and a plumber without a GitHub account is not less visible in AI answers.
+
+The "0.737 correlation, Ahrefs December 2025, 75,000 brands" figure from the upstream is **unverified** and has been removed from the script. Do not put it in a customer-facing document without the source.
 
 ### What good vs bad looks like
 
-A strong brand authority score requires an active Wikipedia presence (the highest-weight signal), community-level discussion on Reddit, and a YouTube presence with educational or review content. A brand with no Wikipedia page, no Reddit discussion, and no YouTube presence will score near 0 on this sub-score regardless of how well-known it is in traditional search.
+A strong brand authority score requires a verifiable Wikidata/Wikipedia entity (the highest-weight signal), discussion on Reddit, and a YouTube presence. A brand with none of these scores near 0 regardless of how well it does in traditional search. A score near 0 with `anteil_geprueft_prozent` well below 100 means something different: not "invisible", but "barely measured".
 
 ---
 
