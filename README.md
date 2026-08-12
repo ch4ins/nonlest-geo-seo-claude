@@ -1,296 +1,212 @@
-> **nonlest-Fork.** Abgeleitet von
-> [zubair-trabzada/geo-seo-claude](https://github.com/zubair-trabzada/geo-seo-claude)
-> (MIT, Copyright © 2026 Zubair Trabzada — siehe [LICENSE](LICENSE)). Upstream bleibt
-> als Remote `upstream` verbunden.
->
-> Änderungen dieses Forks:
-> - Report-Sprache **Deutsch**, verbindliche Vorgaben in [`nonlest/LOCALE-DE.md`](nonlest/LOCALE-DE.md)
-> - PDF-Ausgabe im nonlest-Layout ([`templates/`](templates/)), Geist-Fonts eingebettet
->   (SIL OFL 1.1, siehe [`templates/fonts/LICENSE-Geist.txt`](templates/fonts/LICENSE-Geist.txt))
-> - [`scripts/brand_scanner.py`](scripts/brand_scanner.py) prüft die Plattformen
->   tatsächlich, statt Abwesenheit zu behaupten — siehe
->   [`docs/scoring-methodology.md`](docs/scoring-methodology.md)
-> - `geo-report-pdf` unter Windows lauffähig (pandoc/Chrome-Erkennung, `cygpath`)
->
-> **Nicht** an den Upstream zurückgeben: `templates/nonlest-logo.png` und die
-> nonlest-Formulierungen sind kundeneigen.
+# nonlest GEO-SEO — Claude-Skill (Fork)
 
-<p align="center">
-  <img src="assets/banner.svg" alt="GEO-SEO Claude Code Skill" width="900"/>
-</p>
+Werkzeugkasten für **GEO-Audits**: prüft eine Website darauf, ob KI-Suchsysteme
+sie überhaupt lesen, verstehen und als Quelle nennen können. Ergebnis ist ein
+GEO-Score (0–100) mit priorisierten Maßnahmen, auf Deutsch, als Markdown und als
+gebrandetes PDF.
 
-<p align="center">
-  <strong>GEO-first, SEO-supported.</strong> Optimize websites for AI-powered search engines<br/>
-  (ChatGPT, Claude, Perplexity, Gemini, Google AI Overviews) while maintaining traditional SEO foundations.
-</p>
-
-<p align="center">
-  AI search is eating traditional search. This tool optimizes for where traffic is going, not where it was.
-</p>
+> **Fork von [zubair-trabzada/geo-seo-claude](https://github.com/zubair-trabzada/geo-seo-claude)**
+> (MIT, Copyright © 2026 Zubair Trabzada — siehe [LICENSE](LICENSE)).
+> Upstream bleibt als Remote `upstream` verbunden. Dieser Fork ist **privat** und
+> produktiv im Einsatz: `templates/nonlest-logo.png`, die deutschen Report-Texte
+> und die Preis-/Leistungslogik sind kundeneigen und gehen **nicht** zurück an
+> den Upstream.
 
 ---
 
-## Star History
+## Was das Werkzeug leistet — und was nicht
 
-[![Star History Chart](https://api.star-history.com/svg?repos=zubair-trabzada/geo-seo-claude&type=Date)](https://www.star-history.com/#zubair-trabzada/geo-seo-claude&Date)
+**Es prüft die Voraussetzungen an der Website:**
+Crawler-Zugriff (GPTBot, ClaudeBot, PerplexityBot, Google-Extended …),
+Zitierfähigkeit der Textblöcke, Struktur, Schema.org, `llms.txt`,
+technische Grundlagen, E-E-A-T-Signale, Marken-Erwähnungen.
+
+**Es fragt die KI-Systeme NICHT ab.** Ob ChatGPT oder Perplexity eine Domain
+tatsächlich nennen, misst ein anderes Werkzeug:
+[`nonlest-geo-analyzer`](https://github.com/ch4ins/nonlest-geo-analyzer)
+(Zitier-Analyse, eigene Leistung, eigener Preis). Diese Trennung ist verkauft
+und muss erhalten bleiben — wer sie aufweicht, behauptet einen
+Leistungsbestandteil, den das Grundprodukt nicht enthält.
+
+**Der Bericht entsteht unter Einsatz eines Sprachmodells.** Bewertung und
+Berichtstext sind fachliche Einschätzung, keine Messung. Das muss im Ergebnis
+dranstehen (§ 5a UWG).
 
 ---
 
-## Why GEO Matters (2026)
-
-| Metric | Value |
-|--------|-------|
-| GEO services market | $850M+ (projected $7.3B by 2031) |
-| AI-referred traffic growth | +527% year-over-year |
-| AI traffic conversion rate vs organic | 4.4x higher |
-| Gartner: search traffic drop by 2028 | -50% |
-| Brand mentions vs backlinks for AI | 3x stronger correlation |
-| Marketers investing in GEO | Only 23% |
-
----
-
-## Quick Start
-
-### One-Command Install (macOS/Linux)
+## Installation (dieser Fork)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/geo-seo-claude/main/install.sh | bash
+git clone git@github.com:ch4ins/nonlest-geo-seo-claude.git
+cd nonlest-geo-seo-claude
+./install-win.sh    # Windows: aus Git Bash, nicht PowerShell/CMD
+./install.sh        # macOS/Linux
 ```
 
-### Manual Install
+Die Python-Abhängigkeiten landen in einer eigenen Umgebung unter
+`~/.claude/skills/geo/.venv/`; das System-Python bleibt unberührt.
+
+**Voraussetzungen:** Python 3.8+, Claude Code CLI, Git. Für das PDF zusätzlich
+**pandoc** und **Chrome/Chromium** (der Skill findet auch WinGet-Installationen,
+die nicht im `PATH` stehen).
+
+### Zugangsdaten
+
+Optional, aber der Brand-Scanner bleibt sonst halb blind. Vorlage:
+[`.env.example`](.env.example) → `~/.config/geo-seo/.env`.
+DataForSEO wird zusätzlich aus `~/.config/seo-agi/.env` gelesen (dort liegt es
+schon für das SEO-Briefing).
+
+| Variable | Wofür | Kosten |
+|---|---|---|
+| `DATAFORSEO_LOGIN` / `_PASSWORD` | Google-`site:`-Abfragen für LinkedIn, Trustpilot, G2, ProvenExpert, Sortlist, Clutch | ~1,8 Cent je Marke |
+| `YOUTUBE_API_KEY` | echte YouTube-Prüfung (Data API v3) | kostenlos, ~100 Abfragen/Tag |
+| `REDDIT_CLIENT_ID` / `_SECRET` | echte Reddit-Prüfung (OAuth) | kostenlos |
+
+Fehlt ein Zugang, weist der Bericht die Plattform als **„nicht geprüft"** aus und
+rechnet ihre Punkte aus Zähler *und* Nenner. Es wird nie eine Abwesenheit
+behauptet.
+
+---
+
+## Befehle
+
+| Befehl | Wirkung |
+|---|---|
+| `/geo audit <url>` | Vollaudit über parallele Subagenten |
+| `/geo quick <url>` | Kurzeinschätzung der KI-Sichtbarkeit |
+| `/geo citability <url>` | Zitierfähigkeit der Inhalte bewerten |
+| `/geo crawlers <url>` | KI-Crawler-Zugriff prüfen (robots.txt) |
+| `/geo llmstxt <url>` | `llms.txt` prüfen oder erzeugen |
+| `/geo brands <url>` | Marken-Erwähnungen auf KI-relevanten Plattformen |
+| `/geo platforms <url>` | Plattformspezifische Optimierung |
+| `/geo schema <url>` | Strukturierte Daten analysieren/erzeugen |
+| `/geo technical <url>` | Technisches SEO |
+| `/geo content <url>` | Inhaltsqualität & E-E-A-T |
+| `/geo report <url>` | Kundenfertiger Report (Markdown) |
+| `/geo report-pdf` | Gebrandetes PDF |
+
+Der Brand-Scanner läuft auch ohne Claude:
 
 ```bash
-git clone https://github.com/zubair-trabzada/geo-seo-claude.git
-cd geo-seo-claude
-./install.sh
+python scripts/brand_scanner.py "nonlest" nonlest.de --out brand.json
 ```
 
-### Windows (Git Bash)
+---
 
-Requires [Git for Windows](https://git-scm.com/downloads) which includes Git Bash.
+## Was dieser Fork ändert
+
+**Sprache und Ausgabe.** Berichte auf Deutsch, Ansprache „ihr/euch"; verbindliche
+Vorgaben in [`nonlest/LOCALE-DE.md`](nonlest/LOCALE-DE.md). Diese Datei überstimmt
+die englischen Vorlagen der Skills — inklusive Score-Bezeichnungen
+(55–69 = „Durchschnitt") und der Pflicht-Detailsektion je Komponente
+(Befund → Maßnahme, **kein** Vorher/Nachher).
+
+**PDF im nonlest-Layout.** [`templates/`](templates/): Vollflächiges Cover,
+Fortschrittsring am Score, Haarlinien statt Schatten, Geist-Fonts eingebettet
+(SIL OFL 1.1, Lizenz liegt in
+[`templates/fonts/`](templates/fonts/LICENSE-Geist.txt)). Das Template ist
+parametrisiert, damit ein zweiter Berichtstyp es mitnutzen kann.
+
+**Windows-tauglich.** `geo-report-pdf` erkennt pandoc und Chrome auch in
+WinGet-Paketverzeichnissen und rechnet MSYS-Pfade über `cygpath` um — ohne das
+erzeugte Chrome ein PDF mit `ERR_FILE_NOT_FOUND`.
+
+**Brand-Scanner prüft wirklich.** Der Upstream rief nur Wikipedia und Wikidata ab
+und gab für YouTube, Reddit, LinkedIn und die Portale `has_channel: False` &
+Co. zurück — Werte, die er nie geschrieben hat. Vier von fünf Plattformen,
+70 von 100 Punkten, behaupteten eine Abwesenheit, nach der niemand gesehen hatte.
+Jetzt: echte Abrufe, Belege je Treffer, Score nur über Geprüftes. Details und die
+gemessenen Fehlerfälle in
+[`docs/scoring-methodology.md`](docs/scoring-methodology.md).
+
+**Unbelegte Zahlen entfernt.** Der Upstream-README nannte Marktzahlen und
+Korrelationen („+527 %", „3× stärker als Backlinks", „0,737") ohne prüfbare
+Quelle. Sie stehen hier nicht mehr — nicht aus Prinzipienreiterei, sondern weil
+solche Zahlen aus einer README erfahrungsgemäß in Angebote und Produktseiten
+wandern. Dort wären sie eine unzulässige Werbeaussage.
+
+---
+
+## Gewichtung des GEO-Scores
+
+| Bereich | Gewicht |
+|---|---|
+| KI-Zitierfähigkeit & Sichtbarkeit | 25 % |
+| Marken-Autorität | 20 % |
+| Inhaltsqualität & E-E-A-T | 20 % |
+| Technische Grundlagen | 15 % |
+| Strukturierte Daten | 10 % |
+| Plattform-Optimierung | 10 % |
+
+Ein niedriger Score bei wenig geprüften Signalen heißt **„kaum gemessen"**, nicht
+„unsichtbar". Der Bericht weist beides getrennt aus.
+
+---
+
+## Grenzen
+
+- **Google AI Overviews sind per Schnittstelle nicht abrufbar** — sie werden
+  weder bewertet noch beworben.
+- Marken-Erwähnungen über den Suchindex sind **Indexstände**, keine vollständige
+  Zählung der Plattform. LinkedIn, Trustpilot und G2 haben keine nutzbare API;
+  abgefragt wird Google, nicht die Plattform — Scraping verstieße gegen deren
+  Nutzungsbedingungen.
+- Namensgleichheit ist kein Nachweis: Ein gleichnamiger Wikipedia-Artikel zählt
+  nur, wenn P856 oder die Artikel-Weblinks auf die Kundendomain zeigen.
+- Momentaufnahme. Plattformen, Suchindex und KI-Systeme ändern sich laufend.
+
+---
+
+## Aufbau
+
+```
+geo/SKILL.md            Haupt-Skill, Befehlsrouting
+skills/                 15 Unter-Skills (Audit, Citability, Crawlers, Schema …)
+agents/                 5 parallele Subagenten
+scripts/                Python-Werkzeuge
+  brand_scanner.py        Marken-Sichtbarkeit (echte Abrufe, mit Tests)
+  test_brand_scanner.py   netzfreie Tests der Ehrlichkeitsregeln
+  fetch_page.py           HTML/JSON-LD holen, ohne Markdown-Verlust
+  citability_scorer.py    Zitierfähigkeit je Textblock
+  llmstxt_generator.py    llms.txt prüfen/erzeugen
+schema/                 JSON-LD-Vorlagen
+templates/              PDF-Layout (nonlest), Fonts, Logo
+nonlest/LOCALE-DE.md    verbindliche deutsche Ausgabevorgaben
+docs/                   Scoring-Methodik, Architektur, Skill-Übersicht
+```
+
+Laufzeitdaten der CRM-Skills liegen in `~/.geo-prospects/` und werden vom
+Deinstallierer **nicht** entfernt.
+
+---
+
+## Tests
 
 ```bash
-# Option 1: One-command install (run from Git Bash, not PowerShell/CMD)
-curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/geo-seo-claude/main/install-win.sh | bash
-
-# Option 2: Manual install
-git clone https://github.com/zubair-trabzada/geo-seo-claude.git
-cd geo-seo-claude
-./install-win.sh
-```
-
-> **Note:** Right-click the folder and select "Open Git Bash here", or open Git Bash and navigate to the directory. Do not use PowerShell or Command Prompt.
-
-### Requirements
-
-- Python 3.8+ (on Debian/Ubuntu also `python3-venv`)
-- Claude Code CLI
-- Git
-- Optional: [`uv`](https://docs.astral.sh/uv/) — if present, the installer uses it for a faster dependency install
-- Optional: Playwright (for screenshots)
-
-### Isolated install
-
-Python dependencies are installed into a dedicated virtual environment at
-`~/.claude/skills/geo/.venv/`. Your system Python is **not** touched, and
-uninstalling the skill removes the venv together with the rest of the files.
-
-Skill and agent files reference that venv directly, so the tool works
-regardless of what `python3` resolves to on your `PATH`.
-
----
-
-## Commands
-
-Open Claude Code and use these commands:
-
-| Command | What It Does |
-|---------|-------------|
-| `/geo audit <url>` | Full GEO + SEO audit with parallel subagents |
-| `/geo quick <url>` | 60-second GEO visibility snapshot |
-| `/geo citability <url>` | Score content for AI citation readiness |
-| `/geo crawlers <url>` | Check AI crawler access (robots.txt) |
-| `/geo llmstxt <url>` | Analyze or generate llms.txt |
-| `/geo brands <url>` | Scan brand mentions across AI-cited platforms |
-| `/geo platforms <url>` | Platform-specific optimization |
-| `/geo schema <url>` | Structured data analysis & generation |
-| `/geo technical <url>` | Technical SEO audit |
-| `/geo content <url>` | Content quality & E-E-A-T assessment |
-| `/geo report <url>` | Generate client-ready GEO report |
-| `/geo report-pdf` | Generate professional PDF report with charts & visualizations |
-
----
-
-## Architecture
-
-```
-geo-seo-claude/
-├── geo/                          # Main skill orchestrator
-│   └── SKILL.md                  # Primary skill file with commands & routing
-├── skills/                       # 13 specialized sub-skills
-│   ├── geo-audit/                # Full audit orchestration & scoring
-│   ├── geo-citability/           # AI citation readiness scoring
-│   ├── geo-crawlers/             # AI crawler access analysis
-│   ├── geo-llmstxt/              # llms.txt standard analysis & generation
-│   ├── geo-brand-mentions/       # Brand presence on AI-cited platforms
-│   ├── geo-platform-optimizer/   # Platform-specific AI search optimization
-│   ├── geo-schema/               # Structured data for AI discoverability
-│   ├── geo-technical/            # Technical SEO foundations
-│   ├── geo-content/              # Content quality & E-E-A-T
-│   ├── geo-report/               # Client-ready markdown report generation
-│   ├── geo-report-pdf/           # Professional PDF report with charts
-│   ├── geo-prospect/             # CRM-lite prospect pipeline management
-│   ├── geo-proposal/             # Auto-generate client proposals
-│   └── geo-compare/              # Monthly delta tracking & progress reports
-├── agents/                       # 5 parallel subagents
-│   ├── geo-ai-visibility.md      # GEO audit, citability, crawlers, brands
-│   ├── geo-platform-analysis.md  # Platform-specific optimization
-│   ├── geo-technical.md          # Technical SEO analysis
-│   ├── geo-content.md            # Content & E-E-A-T analysis
-│   └── geo-schema.md             # Schema markup analysis
-├── scripts/                      # Python utilities
-│   ├── fetch_page.py             # Page fetching & parsing
-│   ├── citability_scorer.py      # AI citability scoring engine
-│   ├── brand_scanner.py          # Brand mention detection
-│   ├── llmstxt_generator.py      # llms.txt validation & generation
-│   └── generate_pdf_report.py    # PDF report generator (ReportLab)
-├── schema/                       # JSON-LD templates
-│   ├── organization.json         # Organization schema (with sameAs)
-│   ├── local-business.json       # LocalBusiness schema
-│   ├── article-author.json       # Article + Person schema (E-E-A-T)
-│   ├── software-saas.json        # SoftwareApplication schema
-│   ├── product-ecommerce.json    # Product schema with offers
-│   └── website-searchaction.json # WebSite + SearchAction schema
-├── install.sh                    # One-command installer
-├── uninstall.sh                  # Uninstaller
-├── requirements.txt              # Python dependencies
-└── README.md                     # This file
+python scripts/test_brand_scanner.py    # netzfrei
+python -m pytest -q                     # übrige Tests
 ```
 
 ---
 
-## Data Storage
-
-The CRM and reporting skills (`/geo prospect`, `/geo proposal`, `/geo compare`) store runtime data outside the Claude Code directory:
-
-```
-~/.geo-prospects/
-├── prospects.json              # Client/prospect pipeline data
-├── proposals/                  # Generated proposal documents
-│   └── <domain>-proposal-<date>.md
-└── reports/                    # Monthly delta reports
-    └── <domain>-monthly-<YYYY-MM>.md
-```
-
-This directory is **not removed** by the uninstaller — delete it manually if you no longer need your prospect data.
-
----
-
-## How It Works
-
-### Full Audit Flow
-
-When you run `/geo audit https://example.com`:
-
-1. **Discovery** — Fetches homepage, detects business type, crawls sitemap
-2. **Parallel Analysis** — Launches 5 subagents simultaneously:
-   - AI Visibility (citability, crawlers, llms.txt, brand mentions)
-   - Platform Analysis (ChatGPT, Perplexity, Google AIO readiness)
-   - Technical SEO (Core Web Vitals, SSR, security, mobile)
-   - Content Quality (E-E-A-T, readability, freshness)
-   - Schema Markup (detection, validation, generation)
-3. **Synthesis** — Aggregates scores, generates composite GEO Score (0-100)
-4. **Report** — Outputs prioritized action plan with quick wins
-
-### Scoring Methodology
-
-| Category | Weight |
-|----------|--------|
-| AI Citability & Visibility | 25% |
-| Brand Authority Signals | 20% |
-| Content Quality & E-E-A-T | 20% |
-| Technical Foundations | 15% |
-| Structured Data | 10% |
-| Platform Optimization | 10% |
-
----
-
-## Key Features
-
-### Citability Scoring
-Analyzes content blocks for AI citation readiness. Optimal AI-cited passages are 134-167 words, self-contained, fact-rich, and directly answer questions.
-
-### AI Crawler Analysis
-Checks robots.txt for 14+ AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.) and provides specific allow/block recommendations.
-
-### Brand Mention Scanning
-Brand mentions correlate 3x more strongly with AI visibility than backlinks. Scans YouTube, Reddit, Wikipedia, LinkedIn, and 7+ other platforms.
-
-### Platform-Specific Optimization
-Only 11% of domains are cited by both ChatGPT and Google AI Overviews for the same query. Provides tailored recommendations per platform.
-
-### llms.txt Generation
-Generates the emerging llms.txt standard file that helps AI crawlers understand your site structure.
-
-### Client-Ready Reports
-Generates professional GEO reports in markdown or PDF format. PDF reports include score gauges, bar charts, platform readiness visualizations, color-coded tables, and prioritized action plans — ready to deliver to clients.
-
----
-
-## Use Cases
-
-- **GEO Agencies** — Run client audits and generate deliverables
-- **Marketing Teams** — Monitor and improve AI search visibility
-- **Content Creators** — Optimize content for AI citations
-- **Local Businesses** — Get found by AI assistants
-- **SaaS Companies** — Improve entity recognition across AI platforms
-- **E-commerce** — Optimize product pages for AI shopping recommendations
-
----
-
-## Uninstall
+## Upstream-Änderungen holen
 
 ```bash
-./uninstall.sh
+git fetch upstream
+git log --oneline HEAD..upstream/main
 ```
 
-Or manually:
-```bash
-rm -rf ~/.claude/skills/geo ~/.claude/skills/geo-* ~/.claude/agents/geo-*.md
-```
+`origin` zeigt auf das nonlest-Repo, `upstream` auf das Original — ein Push
+landet daher nie versehentlich beim fremden Projekt. Vor einer Übernahme prüfen,
+ob sie die deutschen Vorgaben, das PDF-Layout oder den Brand-Scanner
+zurückdreht.
 
 ---
 
-## Want to Turn This Into a Business?
+## Lizenz
 
-The tool is free. Learning how to monetize it is where the community comes in.
-
-**[Join the AI Workshop Community →](https://skool.com/aiworkshop)**
-
-Inside you'll get:
-- **Video walkthroughs** — Step-by-step setup, running audits, reading results
-- **Client acquisition playbook** — How to find prospects, pitch GEO services, and close deals
-- **Live office hours** — Bring your audit results, get direct help
-- **GEO agency pricing & templates** — Proposal docs, cold outreach scripts, onboarding workflows
-
-GEO agencies charge $2K–$12K/month. This tool does the audit. The community teaches you how to sell it.
-
----
-
-
-
-
-
-## License
-
-MIT License
-
----
-
-## Contributing
-
-Contributions welcome!
-
----
-
-Built for the AI search era.
+MIT. Copyright © 2026 Zubair Trabzada (Upstream) und nonlest (Änderungen dieses
+Forks) — vollständiger Text in [LICENSE](LICENSE).
+Geist-Fonts: SIL OFL 1.1, Copyright © 2023 Vercel in Zusammenarbeit mit
+basement.studio — siehe [`templates/fonts/LICENSE-Geist.txt`](templates/fonts/LICENSE-Geist.txt).
