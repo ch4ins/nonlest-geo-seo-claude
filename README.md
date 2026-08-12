@@ -1,3 +1,20 @@
+> **nonlest-Fork.** Abgeleitet von
+> [zubair-trabzada/geo-seo-claude](https://github.com/zubair-trabzada/geo-seo-claude)
+> (MIT, Copyright © 2026 Zubair Trabzada — siehe [LICENSE](LICENSE)). Upstream bleibt
+> als Remote `upstream` verbunden.
+>
+> Änderungen dieses Forks:
+> - Report-Sprache **Deutsch**, verbindliche Vorgaben in [`nonlest/LOCALE-DE.md`](nonlest/LOCALE-DE.md)
+> - PDF-Ausgabe im nonlest-Layout ([`templates/`](templates/)), Geist-Fonts eingebettet
+>   (SIL OFL 1.1, siehe [`templates/fonts/LICENSE-Geist.txt`](templates/fonts/LICENSE-Geist.txt))
+> - [`scripts/brand_scanner.py`](scripts/brand_scanner.py) prüft die Plattformen
+>   tatsächlich, statt Abwesenheit zu behaupten — siehe
+>   [`docs/scoring-methodology.md`](docs/scoring-methodology.md)
+> - `geo-report-pdf` unter Windows lauffähig (pandoc/Chrome-Erkennung, `cygpath`)
+>
+> **Nicht** an den Upstream zurückgeben: `templates/nonlest-logo.png` und die
+> nonlest-Formulierungen sind kundeneigen.
+
 <p align="center">
   <img src="assets/banner.svg" alt="GEO-SEO Claude Code Skill" width="900"/>
 </p>

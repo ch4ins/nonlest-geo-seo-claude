@@ -64,3 +64,13 @@ Thumbs.db
 
 # nonlest fork: keep branded PDF cover logo despite *.png rule above
 !templates/nonlest-logo.png
+
+# nonlest fork: the credential TEMPLATE belongs in the repo. The `.env.*` rule
+# above swallowed it, so the required variables were nowhere documented.
+# It must never contain real values.
+!.env.example
+
+# nonlest fork: keep the font licence next to the fonts. SIL OFL 1.1 requires the
+# licence to travel with the font files; the `*.txt` glob is not set, but a
+# future one must not remove this.
+!templates/fonts/LICENSE-Geist.txt
